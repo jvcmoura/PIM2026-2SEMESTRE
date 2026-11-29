@@ -13,7 +13,7 @@ PIM 3-4/
 ├── database/               → Script SQL Server (tabelas, trigger, procedures, dados de teste)
 ├── web/                    → Painel administrativo integrado à API (um único index.html)
 ├── mobile/                 → App do aluno em React Native (Expo)
-├── frontend/               → Site institucional da versão anterior (PIM II, sem API)
+├── frontend/               → Site institucional da versão anterior (PIM II; cadastro e login via API)
 ├── docs/diagramas/         → MER, modelo lógico e modelo físico
 ├── docker-compose.yml      → Sobe banco + API em containers
 └── .github/workflows/ci.yml → CI: compila API, imagem Docker e app mobile
@@ -237,9 +237,10 @@ sqlcmd -S localhost,1433 -U sa -P "SUA_SENHA" -C -i database/UltraFit_Schema_cor
 | Rota | Acesso | Descrição |
 |------|--------|-----------|
 | `POST /api/auth/login` | Público | Login de aluno ou professor, devolve o token JWT |
-| `POST /api/alunos` | Público | Cadastro de aluno |
-| `/api/alunos` | — | Listar, editar e remover alunos |
-| `/api/planos` | Logado (criar: Professor) | CRUD de planos |
+| `POST /api/alunos` | Público | Cadastro de aluno. Com `planoId`, cria também a matrícula e a 1ª mensalidade (Pendente, vence em 7 dias) |
+| `/api/alunos` | Professor | Listar, editar e remover alunos |
+| `GET /api/planos` | Público | Lista os planos (usada na tela de cadastro do site) |
+| `/api/planos` | Professor | Criar, editar e remover planos |
 | `/api/professores` | Professor | CRUD de professores |
 | `/api/matriculas` | Professor | Matrículas |
 | `/api/pagamentos` | Professor | Pagamentos |
@@ -253,7 +254,9 @@ sqlcmd -S localhost,1433 -U sa -P "SUA_SENHA" -C -i database/UltraFit_Schema_cor
 
 ## 8. Site da versão anterior (PIM II)
 
-A pasta `frontend/` é o site institucional e os painéis da versão anterior. Ele **não usa a API**: os usuários ficam salvos no `localStorage` do navegador.
+A pasta `frontend/` é o site institucional e os painéis da versão anterior. O **cadastro e o login usam a API** (`POST /api/alunos` e `POST /api/auth/login`), então os alunos criados no site vão para o banco. O plano escolhido no cadastro (Básico, Premium ou Ultra, buscados em `GET /api/planos`) já gera a matrícula e a primeira mensalidade **Pendente**, que aparecem no app mobile. O endereço da API fica em `frontend/js/config.js` (`http://localhost:5260`). Os painéis internos ainda usam dados locais do navegador.
+
+Com a API ligada:
 
 ```powershell
 npx http-server frontend -p 3000
@@ -261,12 +264,8 @@ npx http-server frontend -p 3000
 
 Acesse http://localhost:3000.
 
-| Usuário       | Email                    | Senha    | Tipo       |
-|---------------|--------------------------|----------|------------|
-| Administrador | admin@ultrafit.com       | admin123 | admin      |
-| João Silva    | joao@email.com           | 123456   | aluno      |
-| Jorgin        | jorgin@gmail.com         | jg1403   | aluno      |
-| Prof. teste   | prof.teste@ultrafit.com  | 123456   | professor  |
+- **Aluno / professor:** entre com os usuários do banco (seção 3) ou crie um aluno pela tela de cadastro.
+- **Administrador:** acesso local, sem banco (a API não tem perfil de admin): `admin@ultrafit.com` / `admin123`.
 
 ---
 

@@ -1,4 +1,3 @@
-const API_URL = "http://localhost:5263/api";
 
 /**
  * Ultra Fit Academia - Sistema de Interatividade

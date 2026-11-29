@@ -211,6 +211,19 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Planos WHERE NomePlano = 'Trimestral')
 IF NOT EXISTS (SELECT 1 FROM dbo.Planos WHERE NomePlano = 'Anual')
     INSERT INTO dbo.Planos (NomePlano, Valor, DuracaoMeses)
     VALUES ('Anual', 899.90, 12);
+
+-- Planos oferecidos no site (tela de cadastro): mensais, por nível de serviço
+IF NOT EXISTS (SELECT 1 FROM dbo.Planos WHERE NomePlano = N'Básico')
+    INSERT INTO dbo.Planos (NomePlano, Valor, DuracaoMeses)
+    VALUES (N'Básico', 79.00, 1);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Planos WHERE NomePlano = N'Premium')
+    INSERT INTO dbo.Planos (NomePlano, Valor, DuracaoMeses)
+    VALUES (N'Premium', 109.00, 1);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Planos WHERE NomePlano = N'Ultra')
+    INSERT INTO dbo.Planos (NomePlano, Valor, DuracaoMeses)
+    VALUES (N'Ultra', 149.00, 1);
 GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Professores WHERE Email = 'carlos.mendes@ultrafit.com')

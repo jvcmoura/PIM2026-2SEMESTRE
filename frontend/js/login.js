@@ -1,97 +1,91 @@
+// Login integrado à API (UltraFit.Api): alunos e professores são
+// autenticados no banco de dados via POST /api/auth/login.
+// Depende de ../js/config.js (API_URL e apiRequest).
 
-// ========== USUÁRIOS PRÉ-CADASTRADOS ==========
-const usuariosPreCadastrados = [
-   
-    {
-        id: 1,
-        nome: "Administrador",
-        email: "admin@ultrafit.com",
-        senha: "admin123",
-        tipo: "admin"
-    },
-    {
-        id: 2,
-        nome: "João Silva",
-        email: "joao@email.com",
-        senha: "123456",
-        tipo: "aluno"
-    },
-    {
-        id: 3,
-        nome: "Maria Santos",
-        email: "maria@email.com",
-        senha: "123456",
-        tipo: "aluno"
-    },
-    {
-        id: 4,
-        nome: "Carlos Oliveira",
-        email: "carlos@email.com",
-        senha: "123456",
-        tipo: "aluno"
-    },
-    {
-        id: 5,
-        nome: "Professor Roberto",
-        email: "professor@ultrafit.com",
-        senha: "prof123",
-        tipo: "professor"
-    }
-];
+// ========== ADMINISTRADOR (LOCAL) ==========
+// A API só tem os perfis Aluno e Professor. O painel administrativo
+// continua com este acesso local, sem banco de dados.
+const ADMIN_LOCAL = {
+    id: 0,
+    nome: "Administrador",
+    email: "admin@ultrafit.com",
+    senha: "admin123",
+    tipo: "admin"
+};
 
 // ========== INICIALIZAR SISTEMA ==========
 function initLoginSystem() {
-    const usuariosExistentes = localStorage.getItem('usuarios');
-    
-    if (!usuariosExistentes) {
-        localStorage.setItem('usuarios', JSON.stringify(usuariosPreCadastrados));
-        console.log('✅ Usuários cadastrados com sucesso!');
-    }
-    
     // Limpar sessão anterior
     localStorage.removeItem('usuarioLogado');
     localStorage.removeItem('alunoLogado');
     localStorage.removeItem('professorLogado');
+    localStorage.removeItem('token');
+}
+
+// ========== SALVAR SESSÃO ==========
+function salvarSessao(dadosUsuario, token) {
+    localStorage.setItem('usuarioLogado', JSON.stringify(dadosUsuario));
+    if (token) localStorage.setItem('token', token);
+
+    if (dadosUsuario.tipo === 'aluno') {
+        localStorage.setItem('alunoLogado', JSON.stringify(dadosUsuario));
+    }
+    if (dadosUsuario.tipo === 'professor') {
+        localStorage.setItem('professorLogado', JSON.stringify(dadosUsuario));
+    }
 }
 
 // ========== FUNÇÃO DE LOGIN ==========
-function fazerLogin(email, senha) {
-    const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-    
-    const usuario = usuarios.find(user => 
-        user.email === email && user.senha === senha
-    );
-    
-    if (!usuario) {
+async function fazerLogin(email, senha) {
+    // Acesso local do administrador
+    if (email === ADMIN_LOCAL.email && senha === ADMIN_LOCAL.senha) {
+        const admin = {
+            id: ADMIN_LOCAL.id,
+            nome: ADMIN_LOCAL.nome,
+            email: ADMIN_LOCAL.email,
+            tipo: ADMIN_LOCAL.tipo,
+            dataLogin: new Date().toISOString()
+        };
+        salvarSessao(admin);
+        return { sucesso: true, tipo: admin.tipo, usuario: admin };
+    }
+
+    try {
+        // A API devolve { token, nome, perfil } — perfil é "Aluno" ou "Professor"
+        const sessao = await apiRequest('/api/auth/login', {
+            metodo: 'POST',
+            corpo: { email, senha }
+        });
+
+        const dadosUsuario = {
+            id: null,
+            nome: sessao.nome,
+            email: email,
+            tipo: sessao.perfil.toLowerCase(),
+            dataLogin: new Date().toISOString()
+        };
+
+        // Para o aluno, busca o id e os dados do cadastro no banco
+        if (dadosUsuario.tipo === 'aluno') {
+            try {
+                const perfil = await apiRequest('/api/me', { token: sessao.token });
+                dadosUsuario.id = perfil.id;
+                dadosUsuario.email = perfil.email;
+                dadosUsuario.telefone = perfil.telefone;
+                dadosUsuario.dataCadastro = perfil.dataCadastro;
+            } catch (e) {
+                console.warn('Não foi possível carregar o perfil do aluno:', e.message);
+            }
+        }
+
+        salvarSessao(dadosUsuario, sessao.token);
+        return { sucesso: true, tipo: dadosUsuario.tipo, usuario: dadosUsuario };
+    } catch (erro) {
         return {
             sucesso: false,
-            mensagem: 'Email ou senha incorretos'
+            mensagem: erro.status === 401 ? 'Email ou senha incorretos' : erro.message
         };
     }
-    
-    const dadosUsuario = {
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        tipo: usuario.tipo,
-        dataLogin: new Date().toISOString()
-    };
-    
-    localStorage.setItem('usuarioLogado', JSON.stringify(dadosUsuario));
-    
-    if (usuario.tipo === 'aluno') {
-        localStorage.setItem('alunoLogado', JSON.stringify(dadosUsuario));
-    }
-    
-    if (usuario.tipo === 'professor') {
-        localStorage.setItem('professorLogado', JSON.stringify(dadosUsuario));
-    }
-    
-    return {
-        sucesso: true,
-        tipo: usuario.tipo,
-        usuario: dadosUsuario
-    };
 }
 
 // ========== REDIRECIONAMENTO ==========
@@ -176,9 +170,7 @@ function setupLoginForm() {
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entrando...';
         btn.disabled = true;
         
-        setTimeout(() => {
-            const resultado = fazerLogin(email, senha);
-            
+        fazerLogin(email, senha).then(resultado => {
             if (resultado.sucesso) {
                 btn.innerHTML = '<i class="fas fa-check"></i> Sucesso!';
                 mostrarMensagemSucesso(`Bem-vindo, ${resultado.usuario.nome}!`);
@@ -190,7 +182,7 @@ function setupLoginForm() {
                 document.getElementById('senha').value = '';
                 document.getElementById('senha').focus();
             }
-        }, 1000);
+        });
     });
 }
 
@@ -248,9 +240,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ========== FUNÇÕES DE DEBUG ==========
 function listarUsuarios() {
-    const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-    console.table(usuarios);
-    alert(`Usuários cadastrados:\n${usuarios.map(u => `${u.nome} (${u.tipo}) - ${u.email}`).join('\n')}`);
+    alert('Os usuários agora ficam no banco de dados. Consulte pelo Swagger: ' + API_URL + '/swagger');
 }
 
 function limparTudo() {
