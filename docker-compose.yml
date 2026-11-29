@@ -1,6 +1,7 @@
 # Sobe o banco SQL Server e a API em containers.
 # Uso:  copie .env.example para .env, ajuste os valores e rode: docker compose up --build
-# Depois de subir, execute database/UltraFit_Schema.sql no banco (porta 1433) para criar as tabelas.
+# Depois de subir, execute database/UltraFit_Schema_corrigido.sql no banco (porta 1433) para criar as tabelas.
+# Não use o UltraFit_Schema.sql (versão antiga): rodado de novo, ele duplica os planos.
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest

@@ -9,7 +9,9 @@ namespace UltraFit.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-
+// Listar, editar e remover alunos: só professores (painel web).
+// O cadastro (POST) continua público, logo abaixo, com [AllowAnonymous].
+[Authorize(Roles = "Professor")]
 public class AlunosController : ControllerBase
 {
     private readonly IAlunoService _service;

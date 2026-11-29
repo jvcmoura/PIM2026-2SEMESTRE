@@ -1,6 +1,6 @@
 /**
  * Ultra Fit Academia - Sistema de Cadastro
- * Funcionalidades: Validação, localStorage, integração com planos
+ * Funcionalidades: Validação, cadastro na API (banco de dados), integração com planos
  */
 
 // ========== BENEFÍCIOS DOS PLANOS ==========
@@ -49,6 +49,36 @@ const nomesPlanos = {
 // ========== VARIÁVEIS GLOBAIS ==========
 let planoAtual = null;
 
+// Planos vindos da API, por tipo do site: { basico: { id, nomePlano, valor, ... } }
+const planosApi = {};
+let carregamentoPlanos = null;
+
+// ========== PLANOS DO BANCO DE DADOS ==========
+// Busca os planos na API (GET /api/planos) e liga cada botão do site
+// ao plano de mesmo nome no banco. O preço exibido passa a ser o do banco.
+function carregarPlanosApi() {
+    if (!carregamentoPlanos) {
+        carregamentoPlanos = apiRequest('/api/planos')
+            .then(planos => {
+                Object.keys(nomesPlanos).forEach(tipo => {
+                    const plano = planos.find(p => p.ativo && p.nomePlano === nomesPlanos[tipo]);
+                    if (plano) {
+                        planosApi[tipo] = plano;
+                        precosPlanos[tipo] = plano.valor;
+                    }
+                });
+                if (planoAtual && document.getElementById('planoSelecionado').classList.contains('show')) {
+                    exibirPlanoSelecionado(planoAtual);
+                }
+            })
+            .catch(erro => {
+                carregamentoPlanos = null; // permite tentar de novo no envio
+                console.warn('Não foi possível carregar os planos da API:', erro.message);
+            });
+    }
+    return carregamentoPlanos;
+}
+
 // ========== INICIALIZAÇÃO ==========
 document.addEventListener('DOMContentLoaded', function() {
     initPlano();
@@ -56,6 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setupCPFMask();
     setupPasswordToggles();
     loadSavedPlano();
+    carregarPlanosApi();
 });
 
 // ========== 1. INICIALIZAR PLANO ==========
@@ -276,16 +307,19 @@ function validarFormulario() {
     return true;
 }
 
-// ========== 11. VERIFICAR EMAIL DUPLICADO ==========
-function emailDuplicado(email) {
-    const alunos = JSON.parse(localStorage.getItem('alunos')) || [];
-    const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-    const todosUsuarios = [...alunos, ...usuarios];
-    return todosUsuarios.some(user => user.email === email);
-}
+// ========== 11. SALVAR ALUNO (NA API / BANCO DE DADOS) ==========
+// Cria o aluno via POST /api/alunos com o plano escolhido. A API grava,
+// numa única transação, o aluno (senha com hash BCrypt), a matrícula e a
+// primeira mensalidade como Pendente. E-mail duplicado volta HTTP 409.
+// Depende de ../js/config.js (apiRequest).
+async function salvarAluno() {
+    await carregarPlanosApi();
+    const plano = planosApi[planoAtual];
+    if (!plano) {
+        mostrarErro('Não foi possível carregar os planos. Verifique se a API está ligada e tente novamente.');
+        return false;
+    }
 
-// ========== 12. SALVAR ALUNO ==========
-function salvarAluno() {
     const nome = document.getElementById('nome').value.trim();
     const sobrenome = document.getElementById('sobrenome').value.trim();
     const nomeCompleto = `${nome} ${sobrenome}`;
@@ -293,49 +327,38 @@ function salvarAluno() {
     const senha = document.getElementById('senha').value;
     const dataNascimento = document.getElementById('dataNascimento').value;
     const cpf = document.getElementById('cpf').value;
-    
-    if (emailDuplicado(email)) {
-        mostrarErro('Este email já está cadastrado. Use outro email ou faça login.');
+
+    let alunoCriado;
+    try {
+        alunoCriado = await apiRequest('/api/alunos', {
+            metodo: 'POST',
+            corpo: { nome: nomeCompleto, email, senha, telefone: null, planoId: plano.id }
+        });
+    } catch (erro) {
+        mostrarErro(erro.status === 409
+            ? 'Este email já está cadastrado. Use outro email ou faça login.'
+            : erro.message);
         return false;
     }
-    
-    const aluno = {
-        id: Date.now(),
-        nome: nomeCompleto,
-        nomeCompleto: nomeCompleto,
-        email: email,
-        senha: senha,
-        cpf: cpf,
-        dataNascimento: dataNascimento,
+
+    // CPF e nascimento ainda não existem na API: ficam salvos no navegador
+    // (sem a senha) para o painel do aluno do site exibir.
+    const alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+    alunos.push({
+        id: alunoCriado.id,
+        nome: alunoCriado.nome,
+        email: alunoCriado.email,
+        cpf,
+        dataNascimento,
         plano: planoAtual,
         planoNome: nomesPlanos[planoAtual],
         planoPreco: precosPlanos[planoAtual],
-        dataMatricula: new Date().toISOString(),
-        tipo: 'aluno',
-        status: 'ativo'
-    };
-    
-    const alunos = JSON.parse(localStorage.getItem('alunos')) || [];
-    alunos.push(aluno);
+        dataMatricula: alunoCriado.dataCadastro
+    });
     localStorage.setItem('alunos', JSON.stringify(alunos));
-    
-    const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-    const usuarioExistente = usuarios.find(u => u.email === email);
-    
-    if (!usuarioExistente) {
-        usuarios.push({
-            id: aluno.id,
-            nome: nomeCompleto,
-            email: email,
-            senha: senha,
-            tipo: 'aluno',
-            plano: planoAtual
-        });
-        localStorage.setItem('usuarios', JSON.stringify(usuarios));
-    }
-    
+
     localStorage.removeItem('planoEscolhido');
-    
+
     return true;
 }
 
@@ -355,21 +378,18 @@ function setupForm() {
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cadastrando...';
         btn.disabled = true;
         
-        setTimeout(() => {
-            const sucesso = salvarAluno();
-            
+        salvarAluno().then(sucesso => {
             if (sucesso) {
                 mostrarSucesso('Cadastro realizado com sucesso! Redirecionando...');
-                
+
                 setTimeout(() => {
-                    // CORREÇÃO: Redireciona para login.html na mesma pasta
                     window.location.href = 'login.html';
                 }, 2000);
             } else {
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             }
-        }, 800);
+        });
     });
 }
 
