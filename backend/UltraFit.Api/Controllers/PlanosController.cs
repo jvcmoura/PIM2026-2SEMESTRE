@@ -18,7 +18,9 @@ public class PlanosController : ControllerBase
         _service = service;
     }
 
+    // Público: a tela de cadastro do site mostra os planos antes do login
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetAll() =>
         Ok(await _service.GetAllAsync());
 
@@ -38,6 +40,7 @@ public class PlanosController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Professor")]
     public async Task<IActionResult> Update(int id, PlanoCreateDto dto)
     {
         var plano = await _service.UpdateAsync(id, dto);
@@ -45,6 +48,7 @@ public class PlanosController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Professor")]
     public async Task<IActionResult> Delete(int id)
     {
         var sucesso = await _service.DeleteAsync(id);
