@@ -1,0 +1,415 @@
+<title>Guia UltraFit PIM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: uma coluna de leitura, com "fichas" de academia para cada bloco e um sumário fixo no topo */
+:root {
+  --bg: #f6f5f3; --surface: #ffffff; --ink: #1c1a19; --muted: #625d58;
+  --line: #e2ded9; --accent: #e85d04; --accent-soft: #fdebdc; --code-bg: #f0ede9;
+  --ok: #1f8a4c; --warn: #a86400; --bad: #c0392b;
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Inter", system-ui, "Segoe UI", Arial, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141211; --surface: #1d1b19; --ink: #f1eeea; --muted: #a9a29b;
+  --line: #34302c; --accent: #ff7a1a; --accent-soft: #3a2414; --code-bg: #26231f;
+  --ok: #4cc27f; --warn: #f0ad3c; --bad: #ff7b6b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141211; --surface: #1d1b19; --ink: #f1eeea; --muted: #a9a29b;
+  --line: #34302c; --accent: #ff7a1a; --accent-soft: #3a2414; --code-bg: #26231f;
+  --ok: #4cc27f; --warn: #f0ad3c; --bad: #ff7b6b; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 820px; margin: 0 auto; padding-block: 2.5rem 5rem; display: flex; flex-direction: column; gap: 2.5rem; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); font-weight: 800; text-transform: uppercase; }
+h1 span { color: var(--accent); }
+h2 { font-size: 2rem; font-weight: 700; text-transform: uppercase; }
+h3 { font-size: 1.35rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.35rem; display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.kid { background: var(--accent-soft); border-radius: 10px; padding: 1rem 1.2rem; display: flex; gap: .8rem; align-items: flex-start; }
+.kid b.tag { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; background: var(--accent); color: #fff; padding: .2rem .5rem; border-radius: 4px; white-space: nowrap; margin-top: .2rem; }
+code, .mono { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code { font-family: var(--mono); font-size: .84rem; background: var(--code-bg); padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 0; line-height: 1.5; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+ul, ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; max-width: 68ch; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: .6rem; border-bottom: 1px solid var(--line); display: flex; gap: .4rem; overflow-x: auto; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.toc a { font-family: var(--mono); font-size: .75rem; color: var(--ink); text-decoration: none; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; background: var(--surface); }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.layer { display: grid; grid-template-columns: 7.5rem 1fr; gap: .2rem 1rem; padding: .85rem 0; border-bottom: 1px dashed var(--line); }
+.layer:last-child { border-bottom: 0; }
+.layer .who { font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; color: var(--accent); }
+.layer .what { min-width: 0; }
+.layer .files { grid-column: 2; font-size: .85rem; color: var(--muted); }
+@media (max-width: 520px) { .layer { grid-template-columns: 1fr; } .layer .files { grid-column: 1; } }
+.pill { display: inline-block; font-family: var(--mono); font-size: .72rem; padding: .1rem .45rem; border-radius: 4px; font-weight: 600; }
+.p-ok { color: var(--ok); border: 1px solid var(--ok); } .p-warn { color: var(--warn); border: 1px solid var(--warn); } .p-bad { color: var(--bad); border: 1px solid var(--bad); }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1.1rem; }
+details[open] { border-color: var(--accent); }
+summary { cursor: pointer; font-weight: 600; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+details > div { margin-top: .6rem; display: flex; flex-direction: column; gap: .5rem; color: var(--ink); }
+.risk { border-left: 4px solid var(--warn); }
+.script { counter-reset: s; display: flex; flex-direction: column; gap: .8rem; }
+.script .step { display: grid; grid-template-columns: 4.2rem 1fr; gap: 1rem; align-items: start; }
+.script .t { font-family: var(--mono); font-size: .8rem; color: var(--accent); padding-top: .15rem; }
+.script .say { min-width: 0; }
+.script .say em { color: var(--muted); font-style: normal; font-size: .9rem; display: block; margin-top: .2rem; }
+pre.mermaid { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; margin: 0; }
+.cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .6rem; }
+.cheat div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .7rem .9rem; font-size: .92rem; }
+.cheat b { display: block; font-family: var(--display); font-size: 1.1rem; text-transform: uppercase; color: var(--accent); }
+footer { color: var(--muted); font-size: .85rem; }
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:.9rem">
+  <div class="eyebrow">PIM III / IV · Apresentação de quarta-feira</div>
+  <h1>UltraFit, explicado <span>do zero</span></h1>
+  <p class="lead">Guia de estudo com foco em backend e banco de dados. Cada parte tem a explicação "de criança" primeiro e o termo técnico logo depois, para você falar com segurança na frente da banca.</p>
+</header>
+
+<nav class="toc" aria-label="Sumário">
+  <a href="#ideia">A ideia</a><a href="#restaurante">Restaurante</a><a href="#camadas">Camadas</a><a href="#viagem">Uma requisição</a><a href="#login">Login e JWT</a><a href="#oo">Orientação a objetos</a><a href="#banco">Banco</a><a href="#superpoderes">Trigger e procedures</a><a href="#regras">Regras</a><a href="#ef">EF Core</a><a href="#docker">Docker e CI</a><a href="#endpoints">Endpoints</a><a href="#perguntas">Perguntas</a><a href="#cuidado">Pontos fracos</a><a href="#roteiro">Roteiro</a><a href="#cola">Cola</a>
+</nav>
+
+<section id="ideia">
+  <div class="eyebrow">Passo 1</div>
+  <h2>A ideia em uma frase</h2>
+  <div class="card">
+    <p><b>O UltraFit é um sistema de academia.</b> O professor (que faz papel de administrador) cadastra alunos, planos, matrículas e pagamentos pelo painel web. O aluno usa o app no celular para ver a matrícula, os pagamentos e fazer check-in.</p>
+    <p>Por trás dos dois existe <b>uma única API</b> em C# (.NET 10) que conversa com <b>um banco SQL Server</b>.</p>
+  </div>
+  <div class="kid"><b class="tag">Criança</b><p>O site e o app são as "telas". A API é o "cérebro". O banco é o "caderno" onde tudo fica anotado. As telas nunca escrevem no caderno sozinhas: sempre pedem para o cérebro.</p></div>
+</section>
+
+<section id="restaurante">
+  <div class="eyebrow">Passo 2</div>
+  <h2>A analogia do restaurante</h2>
+  <p>Guarde essa imagem. Ela explica o backend inteiro e você pode usá-la na apresentação.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>No restaurante</th><th>No UltraFit</th><th>O que faz</th></tr></thead>
+    <tbody>
+      <tr><td>Cliente na mesa</td><td>Site web / app mobile</td><td>Faz o pedido</td></tr>
+      <tr><td>Pulseira da festa</td><td>Token JWT</td><td>Prova quem você é e o que pode pedir</td></tr>
+      <tr><td>Garçom</td><td><b>Controller</b></td><td>Recebe o pedido e entrega a resposta. Não cozinha.</td></tr>
+      <tr><td>Chef</td><td><b>Service</b></td><td>Aplica as regras ("esse prato não sai sem tal ingrediente")</td></tr>
+      <tr><td>Ajudante da despensa</td><td><b>Repository</b></td><td>Busca e guarda coisas no estoque</td></tr>
+      <tr><td>Despensa</td><td><b>Banco SQL Server</b></td><td>Onde os dados moram de verdade</td></tr>
+      <tr><td>Prato montado</td><td><b>DTO</b></td><td>Só o que o cliente precisa ver (nunca a senha)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="camadas">
+  <div class="eyebrow">Passo 3</div>
+  <h2>As camadas do backend</h2>
+  <p>Isso se chama <b>arquitetura em camadas</b>. Cada camada só conversa com a vizinha. Se um dia trocar o banco, só o Repository muda.</p>
+  <div class="card">
+    <div class="layer"><div class="who">Controllers</div><div class="what">Portas de entrada HTTP. Recebem <code>GET</code>, <code>POST</code>, <code>PATCH</code>, <code>DELETE</code>, checam permissão com <code>[Authorize]</code> e devolvem códigos como 200, 201, 400, 401, 404.</div><div class="files">Controllers/ · Alunos, Auth, Checkins, Matriculas, Me, Pagamentos, Planos, Professores</div></div>
+    <div class="layer"><div class="who">Services</div><div class="what">Regras de negócio. Ex.: "matrícula termina em DataInicio + duração do plano", "não pode pagar duas vezes", "só um check-in por dia".</div><div class="files">Services/ · inclui AuthService e TokenService</div></div>
+    <div class="layer"><div class="who">Repositories</div><div class="what">Única camada que toca no banco, usando Entity Framework Core. Também chama as procedures.</div><div class="files">Repositories/</div></div>
+    <div class="layer"><div class="who">Models</div><div class="what">As classes que espelham as tabelas: Aluno, Professor, Plano, Matricula, Pagamento, Checkin e a base abstrata Usuario.</div><div class="files">Models/</div></div>
+    <div class="layer"><div class="who">DTOs</div><div class="what">"Envelopes" de entrada e saída, feitos com <code>record</code>. Ex.: <code>AlunoCreateDto</code> recebe a senha; <code>AlunoResponseDto</code> não devolve senha.</div><div class="files">DTOs/</div></div>
+    <div class="layer"><div class="who">Data</div><div class="what"><code>ApplicationDbContext</code>: a "ponte" entre as classes C# e as tabelas.</div><div class="files">Data/ApplicationDbContext.cs</div></div>
+  </div>
+  <div class="kid"><b class="tag">Termo bonito</b><p>As camadas se conectam por <b>injeção de dependência</b>. No <code>Program.cs</code> tem linhas como <code>AddScoped&lt;IAlunoService, AlunoService&gt;()</code>. Quer dizer: "quando alguém pedir um IAlunoService, entregue um AlunoService novo a cada requisição". O Controller pede uma <b>interface</b>, não a classe concreta, e isso deixa o código desacoplado e testável.</p></div>
+</section>
+
+<section id="viagem">
+  <div class="eyebrow">Passo 4</div>
+  <h2>A viagem de uma requisição</h2>
+  <p>Exemplo real: o professor clica em "dar baixa" no pagamento 5.</p>
+<pre class="mermaid">
+sequenceDiagram
+    participant W as Painel web
+    participant C as PagamentosController
+    participant S as PagamentoService
+    participant R as PagamentoRepository
+    participant DB as SQL Server
+    W->>C: PATCH /api/pagamentos/5/pagar (token JWT)
+    C->>C: [Authorize(Roles="Professor")] confere o token
+    C->>S: RegistrarPagamentoAsync(5)
+    S->>R: GetByIdAsync(5)
+    R->>DB: SELECT
+    S->>S: Já está "Pago"? Se sim, erro 409
+    S->>R: RegistrarPagamentoAsync(5, hoje)
+    R->>DB: EXEC sp_RegistrarPagamento
+    DB->>DB: marca Pago e reativa o aluno se não deve mais nada
+    S->>R: relê o pagamento atualizado
+    C-->>W: 200 OK com o PagamentoResponseDto
+</pre>
+  <div class="kid"><b class="tag">Fala pronta</b><p>"O controller só recebe e responde. Quem decide se pode pagar é o service. Quem fala com o banco é o repository. E a regra de reativar o aluno fica dentro de uma procedure, no próprio banco."</p></div>
+</section>
+
+<section id="login">
+  <div class="eyebrow">Passo 5</div>
+  <h2>Login, senha e JWT</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>1. A senha nunca é guardada</h3>
+      <p>O banco guarda só o <b>hash BCrypt</b> na coluna <code>SenhaHash</code>. Hash é uma "impressão digital" da senha: dá para conferir, mas não dá para voltar para a senha original.</p>
+      <p>No cadastro: <code>BCrypt.HashPassword(senha)</code>. No login: <code>BCrypt.Verify(senha, SenhaHash)</code>.</p>
+    </div>
+    <div class="card">
+      <h3>2. Quem é você?</h3>
+      <p>O <code>AuthService</code> procura o e-mail primeiro na tabela de Alunos. Se não achar ou a senha não bater, tenta em Professores.</p>
+      <p>Errou? A resposta é sempre a mesma: "E-mail ou senha inválidos." Assim ninguém descobre quais e-mails existem.</p>
+    </div>
+    <div class="card">
+      <h3>3. A pulseira (JWT)</h3>
+      <p>Acertou, o <code>TokenService</code> gera um token assinado com HMAC-SHA256 que dura <b>120 minutos</b>. Dentro dele vão os <b>claims</b>: id, nome, e-mail e <b>Role</b> ("Aluno" ou "Professor").</p>
+    </div>
+    <div class="card">
+      <h3>4. A catraca</h3>
+      <p>Toda requisição manda <code>Authorization: Bearer &lt;token&gt;</code>. Os controllers dizem quem entra: <code>[Authorize(Roles = "Professor")]</code> ou <code>[Authorize(Roles = "Aluno")]</code>. Sem token: 401. Papel errado: 403.</p>
+    </div>
+  </div>
+  <div class="kid"><b class="tag">Detalhe que impressiona</b><p>Nas rotas <code>/api/me</code>, o id do aluno <b>sai de dentro do token</b>, nunca da URL. Então o aluno não consegue trocar um número na URL e ver os pagamentos de outro aluno.</p></div>
+</section>
+
+<section id="oo">
+  <div class="eyebrow">Passo 6</div>
+  <h2>Orientação a objetos no projeto</h2>
+  <pre class="code">public abstract class Usuario          // ninguém é "só Usuario"
+{
+    Id, Nome, Email, SenhaHash, Telefone, DataCadastro
+    public abstract string Perfil { get; }          // cada filho responde diferente
+    public bool VerificarSenha(string senha) { ... } // a regra fica escondida aqui
+}
+public class Aluno     : Usuario { Status;  Perfil =&gt; "Aluno"; }
+public class Professor : Usuario { Especialidade; Horario; Perfil =&gt; "Professor"; }</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Pilar</th><th>Onde aparece</th><th>Jeito de criança</th></tr></thead>
+    <tbody>
+      <tr><td><b>Abstração</b></td><td><code>Usuario</code> é <code>abstract</code></td><td>"Pessoa do sistema" é uma ideia. Na vida real ou é aluno ou é professor.</td></tr>
+      <tr><td><b>Herança</b></td><td>Aluno e Professor herdam de Usuario</td><td>Os filhos já nascem com nome, e-mail e senha do pai.</td></tr>
+      <tr><td><b>Encapsulamento</b></td><td><code>VerificarSenha()</code></td><td>Ninguém mexe no hash diretamente. Pergunta para o objeto: "essa senha está certa?"</td></tr>
+      <tr><td><b>Polimorfismo</b></td><td><code>Perfil</code> e o login</td><td>No <code>AuthService</code>, a variável é do tipo <code>Usuario</code>. O mesmo código serve para os dois, e cada um diz seu próprio perfil.</td></tr>
+    </tbody>
+  </table></div>
+  <p>No banco, <code>Usuario</code> não vira tabela. O <code>DbContext</code> tem <code>modelBuilder.Ignore&lt;Usuario&gt;()</code>: as colunas comuns aparecem repetidas em <code>Alunos</code> e <code>Professores</code>.</p>
+</section>
+
+<section id="banco">
+  <div class="eyebrow">Passo 7 · o mais importante</div>
+  <h2>O banco de dados</h2>
+  <p>SQL Server, banco <code>UltraFitDB</code>, <b>7 tabelas</b>. O script está em <code>database/</code> e os diagramas (MER, lógico e físico) em <code>docs/diagramas/</code>.</p>
+<pre class="mermaid">
+erDiagram
+    Alunos ||--o{ Matriculas : "faz"
+    Planos ||--o{ Matriculas : "define"
+    Matriculas ||--o{ Pagamentos : "gera"
+    Alunos ||--o{ Pagamentos : "paga"
+    Alunos ||--o{ Checkins : "registra"
+    Alunos ||--o{ AvaliacoesFisicas : "recebe"
+    Professores {
+        int Id PK
+        string Email UK
+    }
+</pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Tabela</th><th>Guarda</th><th>Ligações (FK)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Alunos</b></td><td>Nome, Email (único), SenhaHash, Telefone, Status (Ativo/Inadimplente)</td><td>–</td></tr>
+      <tr><td><b>Professores</b></td><td>Nome, Email (único), SenhaHash, Especialidade, Horario</td><td>– (independente)</td></tr>
+      <tr><td><b>Planos</b></td><td>NomePlano, Valor, DuracaoMeses, Ativo</td><td>–</td></tr>
+      <tr><td><b>Matriculas</b></td><td>DataInicio, DataFim, Status</td><td>AlunoId → Alunos, PlanoId → Planos</td></tr>
+      <tr><td><b>Pagamentos</b></td><td>Valor, DataVencimento, DataPagamento, Status (Pendente/Pago/Atrasado)</td><td>AlunoId → Alunos, MatriculaId → Matriculas</td></tr>
+      <tr><td><b>Checkins</b></td><td>DataHora da entrada na academia</td><td>AlunoId → Alunos</td></tr>
+      <tr><td><b>AvaliacoesFisicas</b></td><td>Peso, Altura e <b>IMC calculado</b> automaticamente</td><td>AlunoId → Alunos</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><h3>Palavrinhas do banco</h3>
+      <ul>
+        <li><b>PK</b> (chave primária): o "RG" da linha. <code>INT IDENTITY(1,1)</code> = o banco numera sozinho.</li>
+        <li><b>FK</b> (chave estrangeira): aponta para outra tabela. Não dá para criar matrícula de aluno que não existe.</li>
+        <li><b>UNIQUE</b> no Email: dois alunos não podem ter o mesmo e-mail.</li>
+        <li><b>DEFAULT</b>: valor automático, ex. <code>Status = 'Ativo'</code>, <code>DataCadastro = GETDATE()</code>.</li>
+        <li><b>1:N</b> (um para muitos): um aluno tem muitas matrículas; cada matrícula é de um aluno.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Dois detalhes que mostram capricho</h3>
+      <ul>
+        <li><b>Coluna calculada:</b> <code>IMC AS (Peso / NULLIF(Altura*Altura, 0)) PERSISTED</code>. O banco calcula o IMC sozinho. O <code>NULLIF</code> evita divisão por zero. <code>PERSISTED</code> guarda o resultado em disco.</li>
+        <li><b>Script idempotente:</b> pode rodar várias vezes sem erro. Usa <code>IF DB_ID(...) IS NULL</code>, <code>IF OBJECT_ID(...) IS NULL</code>, <code>CREATE OR ALTER</code> e <code>IF NOT EXISTS</code> nos dados de teste.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="kid"><b class="tag">Por que Pagamento tem AlunoId e MatriculaId?</b><p>Dava para achar o aluno pela matrícula, mas guardar o <code>AlunoId</code> direto deixa as consultas de inadimplência mais rápidas e simples (menos JOIN). O service garante que os dois combinam: "Essa matrícula não pertence ao aluno informado."</p></div>
+</section>
+
+<section id="superpoderes">
+  <div class="eyebrow">Passo 8 · onde você ganha pontos</div>
+  <h2>Os 3 superpoderes do banco</h2>
+  <p>Parte da regra de negócio mora <b>dentro do banco</b>. Assim ela vale para qualquer um que gravar dados, seja a API, um script ou um DBA.</p>
+
+  <div class="card">
+    <div class="eyebrow">Trigger</div>
+    <h3>trg_MarcarInadimplencia: o vigia automático</h3>
+    <div class="kid"><b class="tag">Criança</b><p>É um alarme. Toda vez que alguém coloca ou muda um pagamento, o alarme olha: "venceu e ninguém pagou? Então marca Atrasado e o aluno fica Inadimplente."</p></div>
+    <p>Roda <code>AFTER INSERT, UPDATE</code> na tabela <code>Pagamentos</code>. Usa a tabela virtual <code>inserted</code>, que tem as linhas que acabaram de mudar. Condição: <code>DataPagamento IS NULL</code>, <code>DataVencimento &lt; hoje</code> e <code>Status &lt;&gt; 'Pago'</code>.</p>
+    <p><b>Exemplo do seed:</b> o Bruno tem uma parcela de R$ 269,90 que venceu em 01/08/2026. Quando o script insere essa parcela, a trigger já marca <span class="pill p-bad">Atrasado</span> e o Bruno vira <span class="pill p-bad">Inadimplente</span>.</p>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Stored procedure</div>
+    <h3>sp_RegistrarPagamento: dar baixa</h3>
+    <div class="kid"><b class="tag">Criança</b><p>É um botão pronto dentro do banco. Aperta, ele carimba "Pago" e, se o aluno não tiver mais nada atrasado, devolve o aluno para "Ativo".</p></div>
+    <p>Recebe <code>@PagamentoId</code> e <code>@DataPagamento</code>. Faz <code>UPDATE</code> para <span class="pill p-ok">Pago</span>, descobre o aluno e, com <code>NOT EXISTS (... Status = 'Atrasado')</code>, reativa o aluno.</p>
+    <p>A API chama com <code>ExecuteSqlInterpolatedAsync($"EXEC sp_RegistrarPagamento @PagamentoId = {id}, ...")</code>. A forma interpolada vira <b>parâmetro</b>, então é protegida contra SQL Injection.</p>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Stored procedure</div>
+    <h3>sp_CalcularInadimplencia: o relatório dos devedores</h3>
+    <div class="kid"><b class="tag">Criança</b><p>É uma lista: "quem está devendo, quanto deve e quantas parcelas", do maior devedor para o menor.</p></div>
+    <p><code>INNER JOIN</code> Alunos com Pagamentos, filtra <code>Status = 'Atrasado'</code>, agrupa com <code>GROUP BY</code> e soma com <code>SUM(Valor)</code> e <code>COUNT(Id)</code>. A API expõe em <code>GET /api/pagamentos/inadimplentes</code> e lê o resultado direto no <code>InadimplenteDto</code> com <code>Database.SqlQuery&lt;T&gt;</code>.</p>
+  </div>
+
+  <div class="kid"><b class="tag">Ciclo completo</b><p>Pagamento criado vencido → <b>trigger</b> marca Atrasado e Inadimplente → aparece na <b>sp_CalcularInadimplencia</b> → professor dá baixa → <b>sp_RegistrarPagamento</b> marca Pago e reativa o aluno.</p></div>
+</section>
+
+<section id="regras">
+  <div class="eyebrow">Passo 9</div>
+  <h2>Regras de negócio nos services</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Onde</th><th>Regra</th><th>Se quebrar</th></tr></thead>
+    <tbody>
+      <tr><td>AlunoService</td><td>E-mail não pode repetir. Senha vira hash BCrypt.</td><td>409 Conflict</td></tr>
+      <tr><td>MatriculaService</td><td>Aluno e plano precisam existir. <code>DataFim = DataInicio.AddMonths(plano.DuracaoMeses)</code>, calculada pela API.</td><td>400 Bad Request</td></tr>
+      <tr><td>PagamentoService</td><td>A matrícula tem que ser do mesmo aluno. Depois de inserir, relê do banco porque a trigger pode ter mudado o status.</td><td>400 Bad Request</td></tr>
+      <tr><td>PagamentoService</td><td>Não dá baixa duas vezes no mesmo pagamento.</td><td>409 Conflict</td></tr>
+      <tr><td>CheckinService</td><td>Aluno existe, tem matrícula vigente hoje (<code>DataInicio ≤ hoje ≤ DataFim</code>) e só 1 check-in por dia.</td><td>400 Bad Request</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="ef">
+  <div class="eyebrow">Passo 10</div>
+  <h2>Entity Framework Core (o tradutor)</h2>
+  <div class="kid"><b class="tag">Criança</b><p>O C# fala "objeto" e o banco fala "tabela". O EF Core é o tradutor: você escreve <code>_context.Matriculas.Where(m =&gt; m.AlunoId == id)</code> e ele escreve o <code>SELECT</code> para você.</p></div>
+  <ul>
+    <li><b>ORM</b> = Object-Relational Mapper. É o nome técnico desse tradutor.</li>
+    <li><b>DbContext / DbSet:</b> cada <code>DbSet&lt;Aluno&gt;</code> representa uma tabela.</li>
+    <li><b>Database-first:</b> as tabelas nascem do script SQL, não de migrations. A API só se encaixa nelas.</li>
+    <li><b><code>HasTrigger("trg_MarcarInadimplencia")</code>:</b> avisa o EF que a tabela tem trigger. Sem isso, o SQL Server dá erro no <code>SaveChanges</code>, porque o EF usaria a cláusula <code>OUTPUT</code>, que não combina com trigger.</li>
+    <li><b><code>AsNoTracking()</code> nos pagamentos:</b> a trigger e a procedure mudam o status direto no banco. Sem rastreamento, o EF sempre lê o valor fresco em vez de uma cópia antiga guardada na memória.</li>
+    <li><b>async/await</b> em tudo: enquanto espera o banco, o servidor atende outras pessoas.</li>
+  </ul>
+</section>
+
+<section id="docker">
+  <div class="eyebrow">Passo 11 · rapidinho</div>
+  <h2>Docker e CI</h2>
+  <div class="grid2">
+    <div class="card"><h3>Docker</h3>
+      <p><code>docker-compose.yml</code> sobe 2 containers: <b>db</b> (SQL Server 2022, porta 1433, com volume para não perder dados) e <b>api</b> (porta 5260 → 8080).</p>
+      <p>O <code>Dockerfile</code> é <b>multi-stage</b>: compila com a imagem SDK (grande) e roda só com a imagem aspnet (pequena).</p>
+      <p>Senhas e chave JWT vêm do <code>.env</code>, fora do código.</p>
+    </div>
+    <div class="card"><h3>CI (GitHub Actions)</h3>
+      <p>A cada push ou PR na <code>main</code>, o GitHub roda 3 jobs: compila a API .NET, monta a imagem Docker e instala as dependências do app mobile.</p>
+      <div class="kid" style="padding:.7rem .9rem"><p>Criança: "um robô que testa se o projeto ainda monta toda vez que alguém muda alguma coisa".</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="endpoints">
+  <div class="eyebrow">Passo 12</div>
+  <h2>Mapa de endpoints</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Rota</th><th>Quem pode</th><th>Faz o quê</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /api/auth/login</code></td><td>Qualquer um</td><td>Devolve token, nome e perfil</td></tr>
+      <tr><td><code>POST /api/alunos</code></td><td>Qualquer um</td><td>Cadastro de aluno (tela de cadastro)</td></tr>
+      <tr><td><code>GET/PUT/DELETE /api/alunos</code></td><td>Sem trava hoje</td><td>Lista, edita e remove alunos</td></tr>
+      <tr><td><code>/api/planos</code></td><td>Logado (POST só Professor)</td><td>CRUD de planos</td></tr>
+      <tr><td><code>/api/professores</code></td><td>Professor</td><td>CRUD de professores</td></tr>
+      <tr><td><code>/api/matriculas</code></td><td>Professor</td><td>Listar, criar e apagar matrículas</td></tr>
+      <tr><td><code>/api/pagamentos</code></td><td>Professor</td><td>CRUD de pagamentos</td></tr>
+      <tr><td><code>PATCH /api/pagamentos/{id}/pagar</code></td><td>Professor</td><td>Dá baixa (procedure)</td></tr>
+      <tr><td><code>GET /api/pagamentos/inadimplentes</code></td><td>Professor</td><td>Relatório (procedure)</td></tr>
+      <tr><td><code>GET /api/checkins</code></td><td>Professor</td><td>Todos os check-ins</td></tr>
+      <tr><td><code>GET /api/me</code>, <code>/me/matriculas</code>, <code>/me/pagamentos</code></td><td>Aluno</td><td>Só os dados do próprio aluno</td></tr>
+      <tr><td><code>POST/GET /api/me/checkins</code></td><td>Aluno</td><td>Faz e lista os próprios check-ins</td></tr>
+    </tbody>
+  </table></div>
+  <p>Todas aparecem no <b>Swagger</b> (<code>/swagger</code>) quando a API roda em modo Development. Tem botão "Authorize" para colar o token.</p>
+</section>
+
+<section id="perguntas">
+  <div class="eyebrow">Passo 13 · treino</div>
+  <h2>Perguntas que a banca pode fazer</h2>
+  <p>Leia a pergunta, responda em voz alta e só depois abra para conferir.</p>
+  <details><summary>Por que separar em Controller, Service e Repository?</summary><div><p>Cada um tem uma responsabilidade só. Fica mais fácil de entender, testar e trocar peças. Se mudar o banco, só o Repository muda. Se mudar uma regra, só o Service muda.</p></div></details>
+  <details><summary>Por que usar trigger e procedure em vez de fazer tudo em C#?</summary><div><p>A regra de inadimplência fica garantida no próprio banco, valendo para qualquer forma de gravar dados. E a procedure roda tudo perto dos dados, numa ida só ao banco. A API continua com as regras de fluxo, como validar matrícula e check-in.</p></div></details>
+  <details><summary>Como a senha é protegida?</summary><div><p>Com hash BCrypt, que tem "salt" e é lento de propósito, o que dificulta ataque de força bruta. A senha original nunca é salva e nunca volta nos DTOs de resposta.</p></div></details>
+  <details><summary>O que é JWT e o que tem dentro?</summary><div><p>É um token assinado pela API. Leva id, nome, e-mail e papel (Role), e vale 120 minutos. A API confere assinatura, emissor, público e validade em toda requisição. Não precisa guardar sessão no servidor.</p></div></details>
+  <details><summary>Como você impede um aluno de ver dados de outro?</summary><div><p>Nas rotas <code>/api/me</code> o id vem do claim <code>NameIdentifier</code> do token, não da URL. E as rotas administrativas exigem <code>Role = Professor</code>.</p></div></details>
+  <details><summary>Qual a diferença entre Model e DTO?</summary><div><p>O Model é o espelho da tabela, com tudo, inclusive SenhaHash. O DTO é o pacote que entra ou sai pela API, só com o necessário. Ex.: o <code>AlunoResponseDto</code> não tem senha.</p></div></details>
+  <details><summary>Qual a cardinalidade entre Aluno e Plano?</summary><div><p>É N:N, resolvida pela tabela <b>Matriculas</b>. Um aluno pode ter vários planos ao longo do tempo e um plano tem vários alunos. Matriculas tem duas FKs: AlunoId e PlanoId.</p></div></details>
+  <details><summary>O que é o "inserted" na trigger?</summary><div><p>Uma tabela temporária que o SQL Server cria durante o INSERT ou UPDATE, com as linhas novas. A trigger faz JOIN com ela para mexer só no que acabou de mudar. Funciona até quando várias linhas mudam ao mesmo tempo.</p></div></details>
+  <details><summary>Isso é protegido contra SQL Injection?</summary><div><p>Sim. O EF Core gera consultas parametrizadas, e a chamada das procedures usa <code>ExecuteSqlInterpolatedAsync</code>, que transforma cada <code>{valor}</code> em parâmetro SQL em vez de colar texto.</p></div></details>
+  <details><summary>Por que DECIMAL(10,2) para dinheiro?</summary><div><p>Porque é exato. <code>float</code> tem erro de arredondamento (0,1 + 0,2 não dá 0,3 certinho). No C# o tipo correspondente é <code>decimal</code>.</p></div></details>
+  <details><summary>Professor e Aluno herdam de Usuario. Por que não existe tabela Usuarios?</summary><div><p>Escolhemos uma tabela por tipo concreto (Alunos e Professores), e o EF ignora a classe base com <code>Ignore&lt;Usuario&gt;()</code>. Fica simples e cada tabela só tem as colunas que precisa. A herança serve para reaproveitar código no C#, como o login polimórfico.</p></div></details>
+</section>
+
+<section id="cuidado">
+  <div class="eyebrow">Passo 14 · para não ser pego de surpresa</div>
+  <h2>Pontos fracos (e o que responder)</h2>
+  <p>Achei isso lendo o código. Não precisa falar se ninguém perguntar, mas tenha a resposta pronta. Admitir com calma e dizer a melhoria conta pontos.</p>
+  <div class="card risk"><h3>Rotas de alunos sem trava</h3><p><code>AlunosController</code> não tem <code>[Authorize]</code> na classe. Então listar, editar e apagar aluno funciona sem token. Planos: <code>PUT</code> e <code>DELETE</code> pedem login, mas não exigem papel de Professor.</p><p><b>Resposta:</b> "O POST fica aberto para o autocadastro. Como melhoria, colocamos <code>[Authorize(Roles = "Professor")]</code> na classe e deixamos só o POST com <code>[AllowAnonymous]</code>."</p></div>
+  <div class="card risk"><h3>Avaliações físicas só no banco</h3><p>A tabela <code>AvaliacoesFisicas</code> (com o IMC calculado) existe, mas ainda não tem endpoint na API.</p><p><b>Resposta:</b> "O banco já está pronto para esse módulo. É o próximo passo da API."</p></div>
+  <div class="card risk"><h3>Usuários de teste não conseguem logar</h3><p>No script, os alunos e professores de exemplo têm <code>SenhaHash = 'HASH_AQUI'</code>. O código trata isso e recusa o login sem quebrar, mas para a demo <b>cadastre um aluno novo</b> pelo <code>POST /api/alunos</code>. Para logar como professor você precisa de um professor com hash BCrypt real no banco. <b>Teste isso antes de quarta.</b></p></div>
+  <div class="card risk"><h3>Várias idas ao banco para montar listas</h3><p>Em <code>MatriculaService</code> e <code>PagamentoService</code>, para cada item da lista o código busca o nome do aluno de novo (o famoso problema "N+1").</p><p><b>Resposta:</b> "Funciona bem com o volume da academia. Para escalar, faríamos um JOIN com <code>Include</code> ou projeção."</p></div>
+  <div class="card risk"><h3>README desatualizado</h3><p>O <code>README.md</code> ainda fala de <b>MongoDB</b> e "PIM2". O projeto real usa <b>SQL Server</b>. Se for mostrar o repositório, ajuste o README antes. Confira também qual script vai usar: existe <code>UltraFit_Schema.sql</code> e <code>UltraFit_Schema_corrigido.sql</code> na pasta <code>database/</code>.</p></div>
+</section>
+
+<section id="roteiro">
+  <div class="eyebrow">Passo 15</div>
+  <h2>Roteiro de fala (uns 6 minutos)</h2>
+  <div class="card script">
+    <div class="step"><div class="t">0:00</div><div class="say">"O UltraFit é um sistema para academia, com painel web para o professor, app mobile para o aluno e uma API única em .NET com banco SQL Server."<em>Mostre o diagrama de arquitetura.</em></div></div>
+    <div class="step"><div class="t">0:40</div><div class="say">"A API segue arquitetura em camadas: controller recebe, service aplica as regras, repository fala com o banco. Tudo ligado por injeção de dependência."<em>Use a analogia do restaurante se sentir a banca perdida.</em></div></div>
+    <div class="step"><div class="t">1:40</div><div class="say">"Aplicamos orientação a objetos: Usuario é abstrata, Aluno e Professor herdam, o Perfil é polimórfico e a verificação de senha fica encapsulada."</div></div>
+    <div class="step"><div class="t">2:20</div><div class="say">"A segurança usa BCrypt para as senhas e JWT com papéis. O aluno só vê os próprios dados porque o id vem do token."</div></div>
+    <div class="step"><div class="t">3:00</div><div class="say">"O banco tem 7 tabelas com PK, FK, UNIQUE e DEFAULT. Matrícula resolve o N:N entre aluno e plano. O IMC é uma coluna calculada."<em>Mostre o modelo lógico.</em></div></div>
+    <div class="step"><div class="t">4:00</div><div class="say">"A regra de inadimplência mora no banco: a trigger marca o atraso, uma procedure dá baixa e reativa o aluno e outra gera o relatório de devedores."<em>Esse é o ponto alto. Fale devagar.</em></div></div>
+    <div class="step"><div class="t">5:00</div><div class="say">"Tudo roda em Docker, e o GitHub Actions compila a API, a imagem e o app a cada push."</div></div>
+    <div class="step"><div class="t">5:30</div><div class="say">Demo no Swagger: login → copiar token → Authorize → listar inadimplentes → dar baixa → listar de novo.</div></div>
+  </div>
+</section>
+
+<section id="cola">
+  <div class="eyebrow">Passo 16 · revise na manhã de quarta</div>
+  <h2>Cola de 1 minuto</h2>
+  <div class="cheat">
+    <div><b>Stack</b>.NET 10 · ASP.NET Core · EF Core · SQL Server 2022 · JWT · BCrypt · Docker · GitHub Actions</div>
+    <div><b>Camadas</b>Controller → Service → Repository → Banco. DTO na borda.</div>
+    <div><b>OO</b>Usuario abstrata · herança · Perfil polimórfico · VerificarSenha encapsulada</div>
+    <div><b>Segurança</b>Hash BCrypt · JWT 120 min · Roles Aluno/Professor · id pelo token</div>
+    <div><b>Tabelas</b>Alunos, Professores, Planos, Matriculas, Pagamentos, Checkins, AvaliacoesFisicas</div>
+    <div><b>Trigger</b>trg_MarcarInadimplencia: vencido e sem pagar vira Atrasado e Inadimplente</div>
+    <div><b>Procedures</b>sp_RegistrarPagamento (baixa e reativa) · sp_CalcularInadimplencia (relatório)</div>
+    <div><b>Regras</b>DataFim = início + meses · matrícula do mesmo aluno · 1 check-in por dia</div>
+  </div>
+</section>
+
+<footer>Feito a partir do código do repositório (backend/UltraFit.Api e database/). Confira a demo rodando antes da apresentação.</footer>
+</div>
