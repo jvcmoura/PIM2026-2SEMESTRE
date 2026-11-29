@@ -17,6 +17,8 @@ async function request(path, { method = 'GET', body, token } = {}) {
       signal: controller.signal,
     });
   } catch (e) {
+    // Mostra o motivo real no terminal do Expo (ajuda a diagnosticar)
+    console.warn(`Falha ao chamar ${API_URL}${path}: ${e?.name} - ${e?.message}`);
     const erro = new Error(
       'Não foi possível conectar ao servidor. Confira se a API está ligada e se o celular está no mesmo Wi-Fi.'
     );
